@@ -134,4 +134,30 @@ Configuration Management (Docker Compose)
 | `sms-kafka` | 9092 | Event Bus (Async Messaging) |
 
 ---
-*Last Updated: Tuesday Jan 27, 2026*
+*Last Updated: Tuesday Jan 28, 2026*
+
+---
+
+## Stage 8: Kafka Producer Implementation (Java)
+- **Goal**: Enable the Java service to publish "SMS Sent" events for downstream consumption.
+- **Tech Stack**: Spring Kafka, Jackson (JSON Serialization).
+- **Implementation Highlights**:
+    - **Externalized Configuration**: Moved Kafka bootstrap servers and serialization settings to `application.properties` to maintain environment-agnostic code.
+    - **Asynchronous Publishing**: Implemented `KafkaTemplate` with callbacks (`addCallback`) to ensure the main SMS flow isn't blocked by Kafka network latency.
+    - **Order Guarantee**: Used the `phoneNumber` as the Kafka **Message Key**. This ensures all logs for a specific user are routed to the same partition, preserving chronological order.
+    - **Durability**: Configured `acks=all` to ensure messages are replicated across brokers before acknowledging success.
+
+---
+
+## 🧠 Knowledge Base: Advanced Kafka Q&A
+
+### Q11: Why use the Phone Number as a Kafka Key?
+**Answer**: In Kafka, messages with the same key are guaranteed to land in the same partition. This is critical for distributed systems to ensure that if you send "Message A" then "Message B" to the same user, any downstream service (like our Go service) processes them in that exact order.
+
+### Q12: What is the benefit of `acks=all`?
+**Answer**: It is the highest level of data safety. It tells the producer to wait until the leader and all followers have written the message. While slightly slower than `acks=1`, it prevents data loss during broker failures—a non-negotiable requirement for audit logs.
+
+### Q13: Why use JSON for a Polyglot system?
+**Answer**: JSON is the "universal language." While formats like Avro are more efficient, JSON allows our Java service to produce data that a Go, Python, or Node.js service can parse instantly without sharing complex library dependencies or schema files in the early stages.
+
+*Last Updated: Thursday Jan 29, 2026*

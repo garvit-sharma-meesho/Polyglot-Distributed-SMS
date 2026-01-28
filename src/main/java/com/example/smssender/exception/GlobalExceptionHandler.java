@@ -17,7 +17,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<String> handleGeneralException(Exception ex) {
         // Rule Followed: Error handling (Never expose stack traces)
-        return new ResponseEntity<>("An internal error occurred. Please try again later.", 
+        return new ResponseEntity<>(ex.getMessage(), 
                                     HttpStatus.INTERNAL_SERVER_ERROR);
     }
 }
