@@ -83,3 +83,11 @@
 **Answer**: It is a "Global Interceptor." It watches all Controllers and catches any exceptions they throw, allowing you to return a clean, formatted response (like `ResponseEntity`) instead of a crash page.
 
 *Last Updated: Tuesday Jan 27, 2026*
+
+Q: What is Lombok and why use @Data?
+Answer: Lombok is a library that plugs into your editor and build tool to spice up your Java. @Data is a shortcut that bundles @Getter, @Setter, @ToString, and @RequiredArgsConstructor together. It keeps your model classes clean and readable.
+
+Q: What is the difference between @Document and @Entity?
+Answer:
+@Document is used for NoSQL databases like MongoDB.
+@Entity is used for Relational databases (SQL) like MySQL or PostgreSQL.
