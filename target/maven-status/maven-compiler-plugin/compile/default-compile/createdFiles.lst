@@ -1,6 +1,8 @@
 com/example/smssender/model/SmsResponse.class
 com/example/smssender/util/CacheConstants.class
 com/example/smssender/exception/GlobalExceptionHandler.class
+com/example/smssender/service/KafkaProducerService.class
+com/example/smssender/service/ProducerService.class
 com/example/smssender/service/SmsBlockService.class
 com/example/smssender/exception/SmsCacheException.class
 com/example/smssender/repository/CacheRepository.class

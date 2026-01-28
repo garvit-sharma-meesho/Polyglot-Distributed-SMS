@@ -91,3 +91,47 @@ Q: What is the difference between @Document and @Entity?
 Answer:
 @Document is used for NoSQL databases like MongoDB.
 @Entity is used for Relational databases (SQL) like MySQL or PostgreSQL.
+
+Q: Why does Kafka need Zookeeper?
+Answer: In traditional Kafka, Zookeeper acts as the "Manager." It keeps track of which brokers are alive, who the "leader" of a topic is, and stores configuration data. Newer Kafka versions (KRaft) are removing this dependency, but Zookeeper mode is still very common and stable for learning.
+Q: What are "Advertised Listeners"?
+Answer: This is the address Kafka tells clients (like your Java app) to use. Since your Java app is running on your Mac (outside the Docker network) but Kafka is inside, you must tell Kafka to "advertise" itself as localhost:9092.
+How does docker ps look now? Is the whale finally swimming?
+Rules Followed:
+Pattern Discovery (Infrastructure Orchestration)
+Context Sensitivity
+Configuration Management (Docker Compose)
+
+## Stage 7: Event-Driven Infrastructure (Kafka)
+- **Goal**: Implement an asynchronous messaging system to decouple the Java service from the future Go service.
+- **Tech Stack**: Docker Compose, Zookeeper, Kafka (Confluent 7.4.0).
+- **Status**: Completed.
+- **Key Resolution**: 
+    - **Kafka Versioning**: Resolved the `KAFKA_PROCESS_ROLES` error by pinning the Kafka image to `7.4.0`. Newer versions (7.5+) default to KRaft mode, which conflicts with a Zookeeper-based setup.
+    - **Orchestration**: Migrated from individual `docker run` commands to `docker-compose.yml` to manage service dependencies and internal networking.
+
+---
+
+## 🧠 Knowledge Base: New Q&A
+
+### Q8: What was the root cause of the `KAFKA_PROCESS_ROLES` error?
+**Answer**: Modern Kafka images (KRaft mode) require this variable to define the node's role (controller, broker, or both). Since we are using the traditional Zookeeper-managed mode, the startup script in the `latest` image was failing a "sanity check." Pinning to version `7.4.0` ensures compatibility with Zookeeper.
+
+### Q9: Why use Docker Compose instead of individual `docker run` commands?
+**Answer**: As the system grows (Redis, Mongo, Zookeeper, Kafka), managing ports, networks, and startup order manually becomes impossible. Docker Compose allows you to define the entire "stack" in one file and start it with one command (`docker-compose up -d`).
+
+### Q10: What is the benefit of the `depends_on` attribute in Docker Compose?
+**Answer**: It controls the startup order. For example, it ensures Zookeeper starts before Kafka, preventing Kafka from crashing because it can't find its manager.
+
+---
+
+## 🏗 Updated Infrastructure (docker-compose.yml)
+| Service | Port | Role |
+| :--- | :--- | :--- |
+| `sms-redis` | 6379 | Fast Cache (Blocklist) |
+| `sms-mongo` | 27017 | Persistent Storage (via Go Service) |
+| `sms-zookeeper` | 2181 | Kafka Manager |
+| `sms-kafka` | 9092 | Event Bus (Async Messaging) |
+
+---
+*Last Updated: Tuesday Jan 27, 2026*
