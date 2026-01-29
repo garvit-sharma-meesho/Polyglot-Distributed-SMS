@@ -1,0 +1,39 @@
+services:
+  sms-redis:
+    image: redis:alpine
+    container_name: sms-redis
+    ports:
+      - "6379:6379"
+
+  sms-mongo:
+    image: mongo:latest
+    container_name: sms-mongo
+    ports:
+      - "27017:27017"
+
+  sms-zookeeper:
+    image: confluentinc/cp-zookeeper:latest
+    container_name: sms-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+
+  sms-kafka:
+    image: confluentinc/cp-kafka:7.4.0
+    container_name: sms-kafka
+    depends_on:
+      - sms-zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: sms-zookeeper:2181
+      # IMPORTANT: These listeners allow Java (on localhost) to talk to Kafka
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_CONFLUENT_SUPPORT_METRICS_ENABLE: "false"
+      KAFKA_LOG4J_LOGGERS: "kafka.controller=INFO,kafka.producer.async.DefaultEventHandler=INFO,state.change.logger=INFO"
